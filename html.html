@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>💘 Valentine</title>
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: #ffccd9; /* jasnoróżowe tło */
+  font-family: Arial, sans-serif;
+}
+
+.card {
+  position: relative;
+  z-index: 10;
+  background: white;
+  padding: 30px 40px;
+  border-radius: 20px;
+  text-align: center;
+  width: 340px;
+  margin: auto;
+  top: 30%;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+h1 {
+  transition: font-size 0.2s ease;
+}
+
+.buttons {
+  margin-top: 25px;
+}
+
+button {
+  padding: 12px 25px;
+  font-size: 18px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: font-size 0.2s ease;
+}
+
+#yes {
+  background: #ff5c8a;
+  color: white;
+}
+
+#no {
+  background: #ccc;
+  margin-left: 15px;
+}
+
+/* LATAJĄCE SERDUSZKA */
+#hearts {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* EKSPLOZJA SERDUSZEK */
+.boom {
+  position: fixed;
+  font-size: 24px;
+  animation: explode 1.2s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes explode {
+  from {transform: translate(0,0) scale(1); opacity:1;}
+  to {transform: translate(var(--x), var(--y)) scale(1.5); opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1 id="title">Will u be my Valentine?💕</h1>
+  <div class="buttons">
+    <button id="yes">Yes 💖</button>
+    <button id="no">No 💔</button>
+  </div>
+</div>
+
+<div id="hearts"></div>
+
+<script>
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const buttonsContainer = document.querySelector(".buttons");
+
+let attempts = 0;
+let yesBtnSize = 18; // początkowy font-size przycisku "Tak"
+
+// UCIEKANIE PRZYCISKU "Nie" + POWIĘKSZANIE PRZYCISKU "Tak"
+noBtn.addEventListener("mouseenter", () => {
+  attempts++;
+  yesBtnSize += 4;
+  yesBtn.style.fontSize = yesBtnSize + "px";
+
+  if(attempts >= 5) noBtn.textContent = "pleaseeee";
+
+  const padding = 50 + attempts * 5;
+  const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - padding);
+  const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - padding);
+
+  noBtn.style.position = "fixed";
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+});
+
+// FUNKCJA DLA LATAJĄCYCH SERDUSZEK
+function createHeart() {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.textContent = "💗";
+
+  let x = Math.random() * window.innerWidth;
+  let y = Math.random() * window.innerHeight;
+  let vx = (Math.random() - 0.5) * 2; // losowa prędkość X
+  let vy = (Math.random() - 0.5) * 2; // losowa prędkość Y
+  heart.style.fontSize = 12 + Math.random() * 20 + "px";
+
+  heart.style.left = x + "px";
+  heart.style.top = y + "px";
+
+  document.getElementById("hearts").appendChild(heart);
+
+  function animate() {
+    x += vx;
+    y += vy;
+
+    // odbijanie od krawędzi
+    if(x <= 0 || x >= window.innerWidth - heart.offsetWidth) vx *= -1;
+    if(y <= 0 || y >= window.innerHeight - heart.offsetHeight) vy *= -1;
+
+    heart.style.left = x + "px";
+    heart.style.top = y + "px";
+
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+}
+
+// Tworzymy 15 serduszek na start, potem co 200ms nowe
+for(let i=0;i<15;i++) createHeart();
+setInterval(createHeart, 200);
+
+// EKSPLOZJA PO "Tak" + USUNIĘCIE PRZYCISKÓW
+yesBtn.addEventListener("click", (e) => {
+  for(let i=0;i<40;i++){
+    const boom = document.createElement("div");
+    boom.className = "boom";
+    boom.textContent = "💖";
+    boom.style.left = e.clientX + "px";
+    boom.style.top = e.clientY + "px";
+    boom.style.setProperty("--x", Math.random()*400-200+"px");
+    boom.style.setProperty("--y", Math.random()*400-200+"px");
+    document.body.appendChild(boom);
+    setTimeout(()=>boom.remove(),1200);
+  }
+  document.getElementById("title").textContent = "LOVE UUU💘";
+  buttonsContainer.style.display = "none";
+});
+</script>
+
+</body>
+</html>
